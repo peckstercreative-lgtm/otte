@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Hanuman Treasure Hunt AR</title>
+
+  <!-- MindAR + A-Frame -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #050505;
+    }
+
+    #startScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at top, rgba(255, 214, 80, 0.18), transparent 35%),
+        linear-gradient(160deg, #080808, #141414 55%, #030303);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .card {
+      width: min(92vw, 430px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 22px;
+      padding: 28px 22px;
+      background: rgba(0,0,0,0.62);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #111;
+      background: #ffd75a;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: .04em;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.1;
+      color: #fff;
+    }
+
+    p {
+      margin: 10px 0;
+      color: rgba(255,255,255,0.82);
+      line-height: 1.45;
+      font-size: 16px;
+    }
+
+    #startButton, #soundButton, #replayButton {
+      border: none;
+      border-radius: 14px;
+      padding: 15px 22px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #startButton {
+      margin-top: 18px;
+      width: 100%;
+      background: #ffd75a;
+      color: #111;
+      box-shadow: 0 10px 30px rgba(255, 215, 90, 0.20);
+    }
+
+    #status {
+      margin-top: 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.60);
+      min-height: 18px;
+    }
+
+    #message {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      width: min(92vw, 460px);
+      display: none;
+      text-align: center;
+      padding: 14px 18px;
+      border-radius: 16px;
+      color: #fff;
+      background: rgba(0,0,0,0.76);
+      border: 1px solid rgba(255, 215, 90, 0.55);
+      box-shadow: 0 12px 38px rgba(0,0,0,0.35);
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    #controls {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      gap: 10px;
+      width: min(92vw, 440px);
+      justify-content: center;
+    }
+
+    #soundButton, #replayButton {
+      background: rgba(0,0,0,0.76);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-size: 14px;
+      padding: 12px 14px;
+    }
+
+    #hint {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 45;
+      width: min(92vw, 460px);
+      display: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      text-align: center;
+      color: rgba(255,255,255,0.9);
+      background: rgba(0,0,0,0.62);
+      font-size: 14px;
+    }
+
+    a-scene {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="startScreen">
+    <div class="card">
+      <div class="badge">WEB AR · NO APP NEEDED</div>
+      <h1>Hanuman Treasure Hunt</h1>
+      <p>Find the hidden gada. Then point your camera at the printed page to reveal the magic video.</p>
+      <button id="startButton">Start AR</button>
+      <div id="status">Camera permission will be requested after you tap Start AR.</div>
+    </div>
+  </div>
+
+  <div id="message">YES! YOU FOUND THE GADA!</div>
+  <div id="hint">Point your camera steadily at the full printed page.</div>
+
+  <div id="controls">
+    <button id="soundButton">Tap for Sound</button>
+    <button id="replayButton">Replay Video</button>
+  </div>
+
+  <a-scene
+    mindar-image="imageTargetSrc: ./assets/target.mind; autoStart: false; uiScanning: yes; uiLoading: yes;"
+    embedded
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+      <video
+        id="rewardVideo"
+        src="./assets/hanuman-video.mp4"
+        preload="auto"
+        loop
+        muted
+        playsinline
+        webkit-playsinline
+        crossorigin="anonymous">
+      </video>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity id="target" mindar-image-target="targetIndex: 0">
+
+      <!-- Video panel floating on the page -->
+      <a-video
+        id="arVideo"
+        src="#rewardVideo"
+        width="1.2"
+        height="0.675"
+        position="0 0 0.05"
+        rotation="0 0 0"
+        visible="false">
+      </a-video>
+
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const startButton = document.querySelector("#startButton");
+    const startScreen = document.querySelector("#startScreen");
+    const statusText = document.querySelector("#status");
+    const sceneEl = document.querySelector("a-scene");
+    const target = document.querySelector("#target");
+    const video = document.querySelector("#rewardVideo");
+    const arVideo = document.querySelector("#arVideo");
+    const message = document.querySelector("#message");
+    const controls = document.querySelector("#controls");
+    const soundButton = document.querySelector("#soundButton");
+    const replayButton = document.querySelector("#replayButton");
+    const hint = document.querySelector("#hint");
+
+    async function checkFiles() {
+      const files = ["./assets/target.mind", "./assets/hanuman-video.mp4"];
+      for (const file of files) {
+        try {
+          const res = await fetch(file, { method: "HEAD" });
+          if (!res.ok) return false;
+        } catch (e) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    startButton.addEventListener("click", async () => {
+      statusText.textContent = "Checking AR files...";
+
+      const filesOk = await checkFiles();
+      if (!filesOk) {
+        statusText.textContent = "Missing files. Add assets/target.mind and assets/hanuman-video.mp4 first.";
+        return;
+      }
+
+      try {
+        startScreen.style.display = "none";
+        hint.style.display = "block";
+        const mindarSystem = sceneEl.systems["mindar-image-system"];
+        await mindarSystem.start();
+      } catch (err) {
+        startScreen.style.display = "flex";
+        statusText.textContent = "Camera/AR could not start. Make sure this page is hosted on HTTPS and camera permission is allowed.";
+        console.error(err);
+      }
+    });
+
+    target.addEventListener("targetFound", async () => {
+      hint.style.display = "none";
+      message.style.display = "block";
+      controls.style.display = "flex";
+      arVideo.setAttribute("visible", true);
+
+      try {
+        video.currentTime = 0;
+        await video.play();
+      } catch (e) {
+        console.warn("Video autoplay blocked. User can tap replay/sound.", e);
+      }
+    });
+
+    target.addEventListener("targetLost", () => {
+      message.style.display = "none";
+      controls.style.display = "none";
+      hint.style.display = "block";
+      arVideo.setAttribute("visible", false);
+      video.pause();
+    });
+
+    soundButton.addEventListener("click", async () => {
+      video.muted = false;
+      soundButton.textContent = "Sound On";
+      try { await video.play(); } catch(e) {}
+    });
+
+    replayButton.addEventListener("click", async () => {
+      video.currentTime = 0;
+      try { await video.play(); } catch(e) {}
+    });
+  </script>
+</body>
+</html>
